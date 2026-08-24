@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Контент-план</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FDF2F5;
+    --surface:#FFFFFF;
+    --ink:#341620;
+    --muted:#A97C8B;
+    --line:#F3D9E1;
+    --line-soft:#FBEBF0;
+    --accent:#C33A73;
+    --accent-soft:#FAE1EC;
+    --idea:#D97BA0;
+    --idea-bg:#FCEAF1;
+    --progress:#9A4E8C;
+    --progress-bg:#F4E7F2;
+    --ready:#B23A6B;
+    --ready-bg:#F8E1EC;
+    --done:#8C1F52;
+    --done-bg:#F3DDE9;
+    --danger:#C0533E;
+    --danger-bg:#FBEAE6;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:36px 28px 80px;
+  }
+
+  /* Header */
+  .head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    margin-bottom:28px;
+    flex-wrap:wrap;
+  }
+  .head h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:38px;
+    letter-spacing:-0.01em;
+    margin:0 0 4px;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .head h1 .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+    font-weight:500;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:3px 9px;
+    border-radius:20px;
+  }
+  .head p{
+    margin:0;
+    color:var(--muted);
+    font-size:14.5px;
+  }
+  .head-right{
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+  /* buttons */
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    border-radius:8px;
+    padding:10px 16px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .15s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+  }
+  .btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .btn.primary{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .btn.primary:hover{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.ghost{ border-color:transparent; background:transparent; padding:8px 10px;}
+  .btn.ghost:hover{ background:var(--line-soft); color:var(--ink); }
+  .btn.danger:hover{ color:var(--danger); border-color:var(--danger); }
+  .btn:disabled{ opacity:.4; cursor:default; }
+  .btn:disabled:hover{ border-color:var(--line); color:var(--ink); }
+
+  /* stat pills */
+  .stats{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .stat{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 16px;
+    min-width:96px;
+  }
+  .stat .n{
+    font-family:'Fraunces',serif;
+    font-size:24px;
+    font-weight:600;
+    line-height:1;
+  }
+  .stat .l{
+    font-size:11.5px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    margin-top:5px;
+  }
+  .stat.idea .n{color:var(--idea);}
+  .stat.progress .n{color:var(--progress);}
+  .stat.ready .n{color:var(--ready);}
+  .stat.done .n{color:var(--done);}
+
+  /* filter tabs */
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .tabs{
+    display:flex;
+    gap:4px;
+    background:var(--line-soft);
+    padding:4px;
+    border-radius:9px;
+  }
+  .tab{
+    font-size:13px;
+    font-weight:600;
+    padding:7px 13px;
+    border-radius:6px;
+    cursor:pointer;
+    color:var(--muted);
+    user-select:none;
+    white-space:nowrap;
+  }
+  .tab.active{ background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .search{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 12px;
+    min-width:220px;
+  }
+  .search input{
+    border:none;
+    outline:none;
+    background:transparent;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    width:100%;
+    color:var(--ink);
+  }
+  .search svg{ flex-shrink:0; opacity:.5; }
+
+  /* table */
+  .table-shell{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    font-weight:600;
+    padding:13px 14px;
+    border-bottom:1px solid var(--line);
+    background:#FDF2F5;
+    white-space:nowrap;
+  }
+  tbody tr{
+    border-bottom:1px solid var(--line-soft);
+  }
+  tbody tr:last-child{ border-bottom:none; }
+  tbody tr:hover{ background:#FDF2F5; }
+  tbody tr.overdue{ background:var(--danger-bg); }
+  tbody tr.overdue:hover{ background:#F7DFD9; }
+  td{
+    padding:0;
+    vertical-align:middle;
+  }
+  td .cell{
+    padding:9px 14px;
+    font-size:14px;
+    display:block;
+  }
+  .col-date{ width:132px; }
+  .col-day{ width:70px; }
+  .col-platform{ width:130px; }
+  .col-format{ width:110px; }
+  .col-status{ width:150px; }
+  .col-del{ width:44px; }
+  .col-link{ width:130px; }
+
+  input.cellinput, textarea.cellinput, select.cellinput{
+    width:100%;
+    border:1px solid transparent;
+    background:transparent;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    padding:9px 14px;
+    border-radius:6px;
+    outline:none;
+    resize:none;
+  }
+  input.cellinput:hover, textarea.cellinput:hover, select.cellinput:hover{
+    border-color:var(--line);
+    background:var(--line-soft);
+  }
+  input.cellinput:focus, textarea.cellinput:focus, select.cellinput:focus{
+    border-color:var(--accent);
+    background:#fff;
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  select.cellinput{ cursor:pointer; }
+  .day-badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    padding-left:14px;
+  }
+
+  .status-select{
+    font-weight:600;
+    font-size:13px;
+    border-radius:20px !important;
+    padding:6px 10px 6px 26px !important;
+    margin:6px 10px;
+    width:calc(100% - 20px) !important;
+    appearance:none;
+    -webkit-appearance:none;
+    background-repeat:no-repeat;
+    background-position:12px center;
+    background-size:7px 7px;
+    border:1px solid transparent !important;
+  }
+  .status-idea{ background-color:var(--idea-bg); color:var(--idea); }
+  .status-idea{ background-image: radial-gradient(circle, var(--idea) 100%, transparent 100%);}
+  .status-progress{ background-color:var(--progress-bg); color:var(--progress); background-image: radial-gradient(circle, var(--progress) 100%, transparent 100%);}
+  .status-ready{ background-color:var(--ready-bg); color:var(--ready); background-image: radial-gradient(circle, var(--ready) 100%, transparent 100%);}
+  .status-done{ background-color:var(--done-bg); color:var(--done); background-image: radial-gradient(circle, var(--done) 100%, transparent 100%);}
+
+  .del-btn{
+    width:28px;height:28px;
+    border-radius:6px;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 8px;
+  }
+  .del-btn:hover{ background:var(--danger-bg); color:var(--danger); }
+
+  .add-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:13px 14px;
+    color:var(--muted);
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    border-top:1px dashed var(--line);
+  }
+  .add-row:hover{ color:var(--accent); background:var(--accent-soft); }
+
+  .empty{
+    padding:60px 20px;
+    text-align:center;
+    color:var(--muted);
+  }
+  .empty .big{
+    font-family:'Fraunces',serif;
+    font-size:20px;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+
+  .footer-note{
+    margin-top:14px;
+    font-size:12.5px;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  /* Notes section */
+  .notes-section{
+    margin-top:32px;
+  }
+  .notes-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:16px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .notes-head h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:24px;
+    margin:0 0 4px;
+  }
+  .notes-head p{
+    margin:0;
+    color:var(--muted);
+    font-size:13.5px;
+  }
+  .notes-shell{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .notes-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    background:#FDF2F5;
+  }
+  .notes-toolbar-left{
+    display:flex;
+    gap:4px;
+  }
+  .notes-fmt-btn{
+    width:30px;height:30px;
+    border-radius:6px;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:14px;
+  }
+  .notes-fmt-btn:hover{ background:var(--line-soft); color:var(--ink); }
+  .notes-meta{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  #notesArea{
+    width:100%;
+    min-height:280px;
+    resize:vertical;
+    border:none;
+    outline:none;
+    background:transparent;
+    padding:22px 26px;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    line-height:1.7;
+    color:var(--ink);
+  }
+  #notesArea::placeholder{ color:var(--muted); opacity:.7; }
+  .notes-grid{
+    display:grid;
+    grid-template-columns:1fr;
+  }
+  @media (min-width:860px){
+    .notes-grid{
+      grid-template-columns:1fr 260px;
+    }
+    .notes-side{
+      border-left:1px solid var(--line);
+      padding:20px;
+    }
+  }
+  .notes-side h3{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin:0 0 12px;
+    font-weight:600;
+  }
+  .pin-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .pin-item{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    background:var(--line-soft);
+    border-radius:8px;
+    padding:8px 10px;
+    font-size:13px;
+  }
+  .pin-item input[type="checkbox"]{
+    margin-top:2px;
+    accent-color:var(--accent);
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .pin-item .pin-text{
+    flex:1;
+    border:none;
+    background:transparent;
+    outline:none;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    color:var(--ink);
+    resize:none;
+    line-height:1.4;
+  }
+  .pin-item.checked .pin-text{
+    text-decoration:line-through;
+    color:var(--muted);
+  }
+  .pin-del{
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    flex-shrink:0;
+    padding:2px;
+    line-height:0;
+  }
+  .pin-del:hover{ color:var(--danger); }
+  .pin-add{
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    color:var(--muted);
+    cursor:pointer;
+    padding:6px 4px;
+  }
+  .pin-add:hover{ color:var(--accent); }
+  .save-indicator{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+  }
+  .save-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--done);
+  }
+
+  @media (max-width:720px){
+    .wrap{padding:20px 14px 60px;}
+    .head h1{font-size:28px;}
+    .table-shell{overflow-x:auto;}
+    table{min-width:900px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div>
+      <h1>Контент-план <span class="num" id="totalCount">0</span></h1>
+      <p>Планирование публикаций — от идеи до выхода в свет</p>
+    </div>
+    <div class="head-right">
+      <button class="btn" id="exportBtn">Экспорт CSV</button>
+      <button class="btn primary" id="addTopBtn">+ Добавить запись</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Поиск по теме, платформе, заметкам…">
+    </div>
+  </div>
+
+  <div class="table-shell">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-date">Дата</th>
+          <th class="col-day">День</th>
+          <th class="col-platform">Платформа</th>
+          <th>Тема / Заголовок</th>
+          <th class="col-format">Формат</th>
+          <th class="col-status">Статус</th>
+          <th class="col-link">Ссылка</th>
+          <th>Заметки</th>
+          <th class="col-del"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="emptyState" style="display:none;">
+      <div class="big">Пока пусто</div>
+      <div>Добавьте первую запись в контент-план</div>
+    </div>
+    <div class="add-row" id="addRowBtn">+ Добавить строку</div>
+  </div>
+
+  <div class="footer-note">
+    <span>Данные сохраняются автоматически и видны только вам</span>
+    <span class="save-indicator"><span class="save-dot"></span><span id="saveStatus">сохранено</span></span>
+  </div>
+
+  <div class="notes-section">
+    <div class="notes-head">
+      <div>
+        <h2>Заметки</h2>
+        <p>Общие мысли, черновики, рубрики, ссылки на референсы — всё, что не привязано к конкретной дате</p>
+      </div>
+    </div>
+    <div class="notes-shell">
+      <div class="notes-grid">
+        <div>
+          <div class="notes-toolbar">
+            <div class="notes-toolbar-left">
+              <span class="notes-meta">свободный текст</span>
+            </div>
+            <span class="notes-meta" id="notesCharCount">0 символов</span>
+          </div>
+          <textarea id="notesArea" placeholder="Пишите здесь всё, что важно для контент-плана:&#10;— идеи для рубрик&#10;— тон коммуникации, что можно / нельзя&#10;— черновики текстов&#10;— ссылки на референсы и вдохновение&#10;— договорённости с командой"></textarea>
+        </div>
+        <div class="notes-side">
+          <h3>Быстрые идеи</h3>
+          <div class="pin-list" id="pinList"></div>
+          <div class="pin-add" id="pinAddBtn">+ добавить идею</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'content-plan-entries-v1';
+const NOTES_KEY = 'content-plan-notes-v1';
+const PINS_KEY = 'content-plan-pins-v1';
+const PLATFORMS = ['Instagram','Telegram','YouTube','TikTok','VK','Threads','Blog','X (Twitter)'];
+const FORMATS = ['Пост','Видео','Reels/Shorts','Сторис','Карусель','Статья','Подкаст'];
+const STATUSES = [
+  {id:'idea', label:'Идея', cls:'status-idea'},
+  {id:'progress', label:'В работе', cls:'status-progress'},
+  {id:'ready', label:'Готово', cls:'status-ready'},
+  {id:'done', label:'Опубликовано', cls:'status-done'},
+];
+const DAYS = ['вс','пн','вт','ср','чт','пт','сб'];
+
+let entries = [];
+let activeFilter = 'all';
+let searchQuery = '';
+let saveTimeout = null;
+
+function uid(){ return 'e_' + Math.random().toString(36).slice(2,10); }
+
+function todayISO(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function emptyEntry(){
+  return {
+    id: uid(),
+    date: todayISO(),
+    platform: PLATFORMS[0],
+    topic: '',
+    format: FORMATS[0],
+    status: 'idea',
+    link: '',
+    notes: ''
+  };
+}
+
+async function loadEntries(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      entries = JSON.parse(res.value);
+    } else {
+      entries = [];
+    }
+  }catch(e){
+    entries = [];
+  }
+  render();
+}
+
+function scheduleSave(){
+  const el = document.getElementById('saveStatus');
+  el.textContent = 'сохранение…';
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async ()=>{
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(entries), false);
+      el.textContent = 'сохранено';
+    }catch(e){
+      el.textContent = 'ошибка сохранения';
+    }
+  }, 400);
+}
+
+let pins = [];
+let notesSaveTimeout = null;
+let pinsSaveTimeout = null;
+
+async function loadNotesAndPins(){
+  try{
+    const res = await window.storage.get(NOTES_KEY, false);
+    document.getElementById('notesArea').value = (res && res.value) ? res.value : '';
+  }catch(e){
+    document.getElementById('notesArea').value = '';
+  }
+  updateNotesCharCount();
+
+  try{
+    const res = await window.storage.get(PINS_KEY, false);
+    pins = (res && res.value) ? JSON.parse(res.value) : [];
+  }catch(e){
+    pins = [];
+  }
+  renderPins();
+}
+
+function updateNotesCharCount(){
+  const len = document.getElementById('notesArea').value.length;
+  document.getElementById('notesCharCount').textContent = len + ' символов';
+}
+
+function scheduleSaveNotes(){
+  updateNotesCharCount();
+  const el = document.getElementById('saveStatus');
+  el.textContent = 'сохранение…';
+  clearTimeout(notesSaveTimeout);
+  notesSaveTimeout = setTimeout(async ()=>{
+    try{
+      await window.storage.set(NOTES_KEY, document.getElementById('notesArea').value, false);
+      el.textContent = 'сохранено';
+    }catch(e){
+      el.textContent = 'ошибка сохранения';
+    }
+  }, 500);
+}
+
+function scheduleSavePins(){
+  const el = document.getElementById('saveStatus');
+  el.textContent = 'сохранение…';
+  clearTimeout(pinsSaveTimeout);
+  pinsSaveTimeout = setTimeout(async ()=>{
+    try{
+      await window.storage.set(PINS_KEY, JSON.stringify(pins), false);
+      el.textContent = 'сохранено';
+    }catch(e){
+      el.textContent = 'ошибка сохранения';
+    }
+  }, 400);
+}
+
+function addPin(){
+  pins.unshift({id: uid(), text:'', checked:false});
+  scheduleSavePins();
+  renderPins();
+  setTimeout(()=>{
+    const el = document.querySelector('.pin-item .pin-text');
+    if(el) el.focus();
+  }, 20);
+}
+
+function renderPins(){
+  const list = document.getElementById('pinList');
+  if(pins.length === 0){
+    list.innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:6px 2px;">Пока нет идей — соберите здесь то, что не хочется забыть</div>`;
+    return;
+  }
+  list.innerHTML = pins.map(p => `
+    <div class="pin-item ${p.checked?'checked':''}" data-id="${p.id}">
+      <input type="checkbox" ${p.checked?'checked':''}>
+      <textarea class="pin-text" rows="1" placeholder="Идея…">${escapeHtml(p.text)}</textarea>
+      <button class="pin-del" title="Удалить">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.pin-item').forEach(item => {
+    const id = item.dataset.id;
+    const p = pins.find(x=>x.id===id);
+    item.querySelector('input[type="checkbox"]').addEventListener('change', ev => {
+      p.checked = ev.target.checked;
+      scheduleSavePins();
+      item.classList.toggle('checked', p.checked);
+    });
+    const textEl = item.querySelector('.pin-text');
+    textEl.addEventListener('input', ev => {
+      p.text = ev.target.value;
+      scheduleSavePins();
+    });
+    item.querySelector('.pin-del').addEventListener('click', () => {
+      pins = pins.filter(x=>x.id!==id);
+      scheduleSavePins();
+      renderPins();
+    });
+  });
+}
+
+function dayLabel(dateStr){
+  if(!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  if(isNaN(d.getTime())) return '';
+  return DAYS[d.getDay()];
+}
+
+function isOverdue(entry){
+  if(entry.status === 'done' || !entry.date) return false;
+  const d = new Date(entry.date + 'T00:00:00');
+  const today = new Date(todayISO() + 'T00:00:00');
+  return d < today;
+}
+
+function updateEntry(id, field, value){
+  const e = entries.find(x=>x.id===id);
+  if(!e) return;
+  e[field] = value;
+  scheduleSave();
+  if(field === 'date' || field === 'status'){
+    render();
+  } else {
+    renderStatsAndTabs();
+  }
+}
+
+function deleteEntry(id){
+  entries = entries.filter(x=>x.id!==id);
+  scheduleSave();
+  render();
+}
+
+function addEntry(atTop){
+  const e = emptyEntry();
+  if(atTop) entries.unshift(e); else entries.push(e);
+  scheduleSave();
+  render();
+  setTimeout(()=>{
+    const input = document.querySelector(`[data-id="${e.id}"] .topic-input`);
+    if(input) input.focus();
+  }, 30);
+}
+
+function statusMeta(id){
+  return STATUSES.find(s=>s.id===id) || STATUSES[0];
+}
+
+function filteredEntries(){
+  let list = entries.slice();
+  if(activeFilter !== 'all'){
+    list = list.filter(e => e.status === activeFilter);
+  }
+  if(searchQuery.trim()){
+    const q = searchQuery.trim().toLowerCase();
+    list = list.filter(e =>
+      (e.topic||'').toLowerCase().includes(q) ||
+      (e.platform||'').toLowerCase().includes(q) ||
+      (e.notes||'').toLowerCase().includes(q) ||
+      (e.format||'').toLowerCase().includes(q)
+    );
+  }
+  list.sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  return list;
+}
+
+function renderStatsAndTabs(){
+  document.getElementById('totalCount').textContent = entries.length;
+
+  const counts = {idea:0, progress:0, ready:0, done:0};
+  entries.forEach(e => { if(counts[e.status] !== undefined) counts[e.status]++; });
+
+  const statsEl = document.getElementById('stats');
+  statsEl.innerHTML = `
+    <div class="stat idea"><div class="n">${counts.idea}</div><div class="l">Идеи</div></div>
+    <div class="stat progress"><div class="n">${counts.progress}</div><div class="l">В работе</div></div>
+    <div class="stat ready"><div class="n">${counts.ready}</div><div class="l">Готово</div></div>
+    <div class="stat done"><div class="n">${counts.done}</div><div class="l">Опубликовано</div></div>
+  `;
+
+  const tabsEl = document.getElementById('tabs');
+  const allTabs = [{id:'all', label:'Все · ' + entries.length}]
+    .concat(STATUSES.map(s => ({id:s.id, label: s.label + ' · ' + counts[s.id]})));
+  tabsEl.innerHTML = allTabs.map(t =>
+    `<div class="tab ${t.id===activeFilter?'active':''}" data-filter="${t.id}">${t.label}</div>`
+  ).join('');
+  tabsEl.querySelectorAll('.tab').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      activeFilter = el.dataset.filter;
+      render();
+    });
+  });
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render(){
+  renderStatsAndTabs();
+  const list = filteredEntries();
+  const tbody = document.getElementById('tbody');
+  const emptyState = document.getElementById('emptyState');
+
+  if(list.length === 0){
+    tbody.innerHTML = '';
+    emptyState.style.display = 'block';
+  } else {
+    emptyState.style.display = 'none';
+    tbody.innerHTML = list.map(e => rowHtml(e)).join('');
+  }
+  attachRowHandlers();
+}
+
+function rowHtml(e){
+  const overdue = isOverdue(e);
+  const sMeta = statusMeta(e.status);
+  return `
+  <tr data-id="${e.id}" class="${overdue?'overdue':''}">
+    <td class="col-date"><input class="cellinput date-input" type="date" value="${e.date||''}"></td>
+    <td class="col-day"><span class="day-badge">${dayLabel(e.date)}</span></td>
+    <td class="col-platform">
+      <select class="cellinput platform-input">
+        ${PLATFORMS.map(p=>`<option value="${p}" ${p===e.platform?'selected':''}>${p}</option>`).join('')}
+      </select>
+    </td>
+    <td><input class="cellinput topic-input" type="text" placeholder="О чём пост?" value="${escapeHtml(e.topic)}"></td>
+    <td class="col-format">
+      <select class="cellinput format-input">
+        ${FORMATS.map(f=>`<option value="${f}" ${f===e.format?'selected':''}>${f}</option>`).join('')}
+      </select>
+    </td>
+    <td class="col-status">
+      <select class="cellinput status-select status-input ${sMeta.cls}">
+        ${STATUSES.map(s=>`<option value="${s.id}" ${s.id===e.status?'selected':''}>${s.label}</option>`).join('')}
+      </select>
+    </td>
+    <td class="col-link"><input class="cellinput link-input" type="text" placeholder="URL" value="${escapeHtml(e.link)}"></td>
+    <td><input class="cellinput notes-input" type="text" placeholder="Заметка…" value="${escapeHtml(e.notes)}"></td>
+    <td class="col-del">
+      <button class="del-btn" title="Удалить">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </td>
+  </tr>`;
+}
+
+function attachRowHandlers(){
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const id = tr.dataset.id;
+    tr.querySelector('.date-input').addEventListener('change', ev => updateEntry(id, 'date', ev.target.value));
+    tr.querySelector('.platform-input').addEventListener('change', ev => updateEntry(id, 'platform', ev.target.value));
+    tr.querySelector('.topic-input').addEventListener('input', ev => updateEntry(id, 'topic', ev.target.value));
+    tr.querySelector('.format-input').addEventListener('change', ev => updateEntry(id, 'format', ev.target.value));
+    const statusInput = tr.querySelector('.status-input');
+    statusInput.addEventListener('change', ev => {
+      updateEntry(id, 'status', ev.target.value);
+    });
+    tr.querySelector('.link-input').addEventListener('input', ev => updateEntry(id, 'link', ev.target.value));
+    tr.querySelector('.notes-input').addEventListener('input', ev => updateEntry(id, 'notes', ev.target.value));
+    tr.querySelector('.del-btn').addEventListener('click', () => deleteEntry(id));
+  });
+}
+
+function exportCsv(){
+  const header = ['Дата','Платформа','Тема','Формат','Статус','Ссылка','Заметки'];
+  const rows = entries.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e => [
+    e.date, e.platform, e.topic, e.format, statusMeta(e.status).label, e.link, e.notes
+  ]);
+  const csv = [header, ...rows].map(r =>
+    r.map(cell => `"${String(cell||'').replace(/"/g,'""')}"`).join(',')
+  ).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'content-plan.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('addTopBtn').addEventListener('click', ()=> addEntry(true));
+document.getElementById('addRowBtn').addEventListener('click', ()=> addEntry(false));
+document.getElementById('exportBtn').addEventListener('click', exportCsv);
+document.getElementById('searchInput').addEventListener('input', ev => {
+  searchQuery = ev.target.value;
+  render();
+});
+
+document.getElementById('notesArea').addEventListener('input', scheduleSaveNotes);
+document.getElementById('pinAddBtn').addEventListener('click', addPin);
+
+loadEntries();
+loadNotesAndPins();
+</script>
+</body>
+</html>
